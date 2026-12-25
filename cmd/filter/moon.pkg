@@ -1,0 +1,7 @@
+import {
+  "chandler2378569/moon_aip160" @aip,
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")
