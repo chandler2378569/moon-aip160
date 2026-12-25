@@ -1,0 +1,134 @@
+{
+  "schema": {
+    "id": "int",
+    "state": "string",
+    "score": "int",
+    "tags": "string[]",
+    "owner.city": "string"
+  },
+  "records": [
+    {
+      "id": 1,
+      "state": "open",
+      "score": 90,
+      "tags": [
+        "blue"
+      ],
+      "owner": {
+        "city": "BJ"
+      }
+    },
+    {
+      "id": 2,
+      "state": "open",
+      "score": 20,
+      "tags": [],
+      "owner": {
+        "city": "SZ"
+      }
+    },
+    {
+      "id": 3,
+      "state": "closed",
+      "score": 50,
+      "tags": [
+        "blue"
+      ],
+      "owner": {
+        "city": "SZ"
+      }
+    },
+    {
+      "id": 4,
+      "state": "open",
+      "score": 10,
+      "tags": []
+    }
+  ],
+  "positive": [
+    [
+      "P1",
+      "state = \"open\" AND score >= 80 OR owner.city = \"SZ\"",
+      [
+        1,
+        2
+      ]
+    ],
+    [
+      "P2",
+      "(state = \"open\" AND score >= 80) OR owner.city = \"SZ\"",
+      [
+        1,
+        2,
+        3
+      ]
+    ],
+    [
+      "P3",
+      "owner.city != \"BJ\"",
+      [
+        2,
+        3
+      ]
+    ],
+    [
+      "P4",
+      "tags:\"blue\"",
+      [
+        1,
+        3
+      ]
+    ],
+    [
+      "P5",
+      "NOT state = \"closed\"",
+      [
+        1,
+        2,
+        4
+      ]
+    ],
+    [
+      "P6",
+      "score < 20",
+      [
+        4
+      ]
+    ],
+    [
+      "P7",
+      "score > 100",
+      []
+    ],
+    [
+      "P8",
+      "score >= 20 AND score <= 50",
+      [
+        2,
+        3
+      ]
+    ]
+  ],
+  "negative": [
+    [
+      "E1",
+      "owner.country = \"CN\"",
+      "unknown_field"
+    ],
+    [
+      "E2",
+      "score > \"many\"",
+      "type_error"
+    ],
+    [
+      "E3",
+      "(score = 10",
+      "missing_parenthesis"
+    ],
+    [
+      "E4",
+      "state = \"open",
+      "unterminated_string"
+    ]
+  ]
+}
