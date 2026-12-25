@@ -1,0 +1,25 @@
+// Generated file, DON'T EDIT IT
+package "chandler2378569/moon_aip160"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn compile(String, @json.Json) -> Filter raise Diagnostic
+
+// Errors
+#derive(@debug.Debug)
+pub(all) suberror Diagnostic {
+  Invalid(String, Int32, String)
+}
+
+// Types and methods
+type Filter
+pub fn Filter::explain(Self) -> String
+pub fn Filter::matches(Self, @json.Json) -> Bool
+
+// Type aliases
+
+// Traits
