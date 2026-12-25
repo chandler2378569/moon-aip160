@@ -79,7 +79,17 @@ fn lex(input : String) -> Array[Token] raise Diagnostic {
     guard out.length() < 512 else {
       raise Invalid("limit", start, "too many tokens")
     }
-    out.push({ text: input[start:i].to_owned(), pos: start, })
+    let text = input[start:i].to_owned()
+    if (text == "AND" || text == "OR") &&
+      (
+        (start > 0 && !is_space(input[start - 1])) ||
+        (i < n && !is_space(input[i]))
+      ) {
+      raise Invalid(
+        "syntax", start, "separate logical operators with whitespace",
+      )
+    }
+    out.push({ text, pos: start, })
   }
   out.push({ text: "", pos: n, })
   out

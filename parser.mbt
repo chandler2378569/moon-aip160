@@ -71,6 +71,9 @@ fn Parser::comparison(self : Parser) -> Expr raise Diagnostic {
   let at = self.peek().pos
   let minus = self.take("-")
   let t = self.peek()
+  if minus && t.pos != at + 1 {
+    raise Invalid("syntax", at, "expected digits immediately after sign")
+  }
   guard t.text != "" && (digit(t.text[0]) || t.text[0] == '"') else {
     raise Invalid("syntax", at, "expected a quoted string or integer")
   }
@@ -136,6 +139,32 @@ fn Parser::conjunction(self : Parser, depth : Int32) -> Expr raise Diagnostic {
 pub fn compile(source : String, schema : Json) -> Filter raise Diagnostic {
   guard schema is Object(fields) else {
     raise Invalid("schema", 0, "expected object")
+  }
+  for key, field in fields {
+    match field {
+      String("int" | "string" | "string[]") => ()
+      _ => raise Invalid("schema", 0, "unsupported field type for " + key)
+    }
+    let mut prefix = ""
+    for part in key.split(".") {
+      let name = part.to_owned()
+      guard name != "" &&
+        letter(name[0]) &&
+        name != "NOT" &&
+        name != "AND" &&
+        name != "OR" else {
+        raise Invalid("schema", 0, "invalid path: " + key)
+      }
+      for i = 1; i < name.length(); i = i + 1 {
+        guard letter(name[i]) || digit(name[i]) else {
+          raise Invalid("schema", 0, "invalid path: " + key)
+        }
+      }
+      if prefix != "" && fields.contains(prefix) {
+        raise Invalid("schema", 0, "scalar cannot contain fields: " + prefix)
+      }
+      prefix = if prefix == "" { name } else { prefix + "." + name }
+    }
   }
   let p : Parser = { tokens: lex(source), index: 0, fields, }
   let root = p.conjunction(0)

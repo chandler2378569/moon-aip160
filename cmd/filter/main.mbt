@@ -20,8 +20,25 @@ fn decode(text : String) -> Json {
 }
 
 ///|
+#cfg(target="js")
+fn arguments() -> Array[String] {
+  let raw = @env.args()
+  if raw.length() < 2 {
+    ["filter"]
+  } else {
+    raw[1:].to_owned()
+  }
+}
+
+///|
+#cfg(not(target="js"))
+fn arguments() -> Array[String] {
+  @env.args()
+}
+
+///|
 fn main {
-  let args = @env.args()
+  let args = arguments()
   let (text, schema, rows) : (String, Json, Json) = match args {
     [_] | [_, "--demo"] =>
       (
@@ -56,8 +73,12 @@ fn main {
       die("invalid_records", 0, "expected objects")
       return
     }
+    guard obj.get("id") is Some(id) else {
+      die("invalid_records", 0, "each object must include id")
+      return
+    }
     if filter.matches(row) {
-      matches.push(obj.get("id").unwrap_or(Json::null()))
+      matches.push(id)
     }
   }
   let result : Json = {
