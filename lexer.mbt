@@ -80,6 +80,11 @@ fn lex(input : String) -> Array[Token] raise Diagnostic {
       raise Invalid("limit", start, "too many tokens")
     }
     let text = input[start:i].to_owned()
+    if text == "NOT" && i < n && !is_space(input[i]) {
+      raise Invalid(
+        "syntax", start, "separate NOT from its operand with whitespace",
+      )
+    }
     if (text == "AND" || text == "OR") &&
       (
         (start > 0 && !is_space(input[start - 1])) ||

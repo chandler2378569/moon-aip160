@@ -97,9 +97,29 @@ test "reject missing terms and extra syntax" {
 
 ///|
 test "resource limits" {
-  check_error("(".repeat(50) + "score = 1" + ")".repeat(50), "limit", 49)
+  check_error("(".repeat(49) + "score = 1" + ")".repeat(49), "limit", 48)
   check_error(" ".repeat(8193), "limit", 8192)
   check_error("-".repeat(513), "limit", 512)
+}
+
+///|
+test "reject glued NOT and ungrouped repeated negations" {
+  check_error("NOT(score = 1)", "syntax", 0)
+  check_error("NOT-score = 1", "syntax", 0)
+  check_error("NOT NOT score = 1", "syntax", 4)
+  check_error("--score = 1", "syntax", 1)
+  check_error("-NOT score = 1", "syntax", 1)
+  check_error("NOT -score = 1", "syntax", 4)
+  let q = @moon_aip160.compile("NOT\t(-score = -5)", schema)
+  assert_true(q.matches({ "score": -5 }))
+}
+
+///|
+test "48 explicitly grouped negations stay within the round trip limit" {
+  let text = "NOT (".repeat(48) + "score = 2" + ")".repeat(48)
+  let f = @moon_aip160.compile(text, schema)
+  let again = @moon_aip160.compile(f.explain(), schema)
+  assert_true(again.matches({ "score": 2 }))
 }
 
 ///|

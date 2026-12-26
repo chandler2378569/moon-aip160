@@ -99,12 +99,15 @@ fn Parser::comparison(self : Parser) -> Expr raise Diagnostic {
 
 ///|
 fn Parser::term(self : Parser, depth : Int32) -> Expr raise Diagnostic {
-  if depth > 48 {
-    raise Invalid("limit", self.peek().pos, "nesting too deep")
+  let negated = self.take("NOT") || self.take("-")
+  if negated && (self.peek().text == "NOT" || self.peek().text == "-") {
+    raise Invalid("syntax", self.peek().pos, "parenthesize a nested negation")
   }
-  if self.take("NOT") || self.take("-") {
-    Neg(self.term(depth + 1))
-  } else if self.take("(") {
+  let term = if self.peek().text == "(" {
+    if depth >= 48 {
+      raise Invalid("limit", self.peek().pos, "nesting too deep")
+    }
+    self.index += 1
     let child = self.conjunction(depth + 1)
     if !self.take(")") {
       raise Invalid("missing_parenthesis", self.peek().pos, "expected )")
@@ -112,6 +115,11 @@ fn Parser::term(self : Parser, depth : Int32) -> Expr raise Diagnostic {
     child
   } else {
     self.comparison()
+  }
+  if negated {
+    Neg(term)
+  } else {
+    term
   }
 }
 
