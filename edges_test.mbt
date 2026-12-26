@@ -92,7 +92,7 @@ test "reject missing terms and extra syntax" {
   check_error("owner..city", "syntax", 6)
   check_error("score == 1", "syntax", 7)
   check_error("score = 1 score = 2", "syntax", 10)
-  check_error("state = \"a*\"", "unsupported", 8)
+  check_error("state = \"a*b\"", "unsupported", 8)
 }
 
 ///|

@@ -8,6 +8,7 @@ priv struct Parser {
 ///|
 priv enum Expr {
   Compare(Array[String], String, Json)
+  Pattern(Array[String], String, String, Bool)
   Both(Expr, Expr)
   Either(Expr, Expr)
   Neg(Expr)
@@ -89,8 +90,14 @@ fn Parser::comparison(self : Parser) -> Expr raise Diagnostic {
       }
     }
     ("string" | "string[]", String(s)) =>
-      if s.contains("*") {
-        raise Invalid("unsupported", at, "wildcards not supported")
+      if (op.text == "=" || op.text == "!=") && s.contains("*") {
+        let last = s.length() - 1
+        let leading = s[0] == '*'
+        let literal = if leading { s[1:] } else { s[:last] }
+        if (!leading && s[last] != '*') || literal.contains("*") {
+          raise Invalid("unsupported", at, "use a single * at the start or end")
+        }
+        return Pattern(path, op.text, literal.to_owned(), leading)
       }
     _ => raise Invalid("type_error", at, "literal incompatible with " + kind)
   }

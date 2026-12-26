@@ -2,6 +2,10 @@
 fn Expr::explain(self : Expr) -> String {
   match self {
     Compare(path, op, v) => path.join(".") + " " + op + " " + v.stringify()
+    Pattern(path, op, literal, leading) => {
+      let pattern = if leading { "*" + literal } else { literal + "*" }
+      path.join(".") + " " + op + " " + Json::string(pattern).stringify()
+    }
     Both(a, b) => "(" + a.explain() + " AND " + b.explain() + ")"
     Either(a, b) => "(" + a.explain() + " OR " + b.explain() + ")"
     Neg(a) => "NOT (" + a.explain() + ")"
@@ -27,6 +31,17 @@ fn ordered(c : Int32, op : String) -> Bool {
 }
 
 ///|
+fn lookup(row : Json, path : Array[String]) -> Json? {
+  let mut at = row
+  for part in path {
+    guard at is Object(obj) else { return None }
+    guard obj.get(part) is Some(next) else { return None }
+    at = next
+  }
+  Some(at)
+}
+
+///|
 /// Unknown values propagate through negation, never producing a positive match.
 fn Expr::eval(self : Expr, row : Json) -> Bool? {
   match self {
@@ -47,13 +62,17 @@ fn Expr::eval(self : Expr, row : Json) -> Bool? {
         Some(v) => Some(!v)
         None => None
       }
-    Compare(path, op, value) => {
-      let mut at = row
-      for part in path {
-        guard at is Object(obj) else { return None }
-        guard obj.get(part) is Some(next) else { return None }
-        at = next
+    Pattern(path, op, literal, leading) => {
+      guard lookup(row, path) is Some(String(s)) else { return None }
+      let hit = if leading {
+        s.has_suffix(literal)
+      } else {
+        s.has_prefix(literal)
       }
+      Some(if op == "=" { hit } else { !hit })
+    }
+    Compare(path, op, value) => {
+      guard lookup(row, path) is Some(at) else { return None }
       match (at, value) {
         (Number(x, ..), Number(y, ..)) if x == x.trunc() &&
           x >= -2147483648.0 &&
