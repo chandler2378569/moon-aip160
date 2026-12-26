@@ -27,7 +27,9 @@ moon test
 moon run cmd/filter -- 'score >= 80' '{"score":"int"}' '[{"id":1,"score":90},{"id":2,"score":60}]'
 ```
 
-CLI 依次接收过滤表达式、字段表、对象数组三个参数。每行要求有 id。输出按输入顺序保留匹配项 ID。非法表达式或数据以退出码 2 结束。命令行只适合小型非敏感样例。使用 Python 3 运行 `python examples/verify.py`，会分别启动 CLI 核对 8 组正例和 4 组错误码。Python 只负责验收驱动。
+CLI 依次接收过滤表达式、字段表、对象数组三个参数。每行要求有非空字符串或数字 id，输出按输入顺序保留匹配项 ID。无参数时运行内置演示。命令行只适合小型非敏感样例。Windows PowerShell 5.1 可能剥离 JSON 引号，可使用 Python 3 运行 `python examples/verify.py`，核对 12 组筛选样例和 7 组 CLI 错误诊断。Python 只负责验收驱动。
+
+参数或数据无效时，CLI 退出码为 2，标准输出仍是 JSON。source 区分 arguments、schema、filter 和 records。表达式错误附带从 1 开始的 line、column（UTF-16 单元，CRLF 计一次换行）。单条记录的结构错误附带从 1 开始的 record 序号。错误对象不包含原始记录。
 
 ## 库接口
 
