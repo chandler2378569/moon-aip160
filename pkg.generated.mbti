@@ -17,6 +17,7 @@ pub(all) suberror Diagnostic {
 
 // Types and methods
 type Filter
+pub fn Filter::evaluate(Self, @json.Json) -> Bool?
 pub fn Filter::explain(Self) -> String
 pub fn Filter::matches(Self, @json.Json) -> Bool
 

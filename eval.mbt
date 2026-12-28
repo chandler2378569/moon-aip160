@@ -95,7 +95,15 @@ fn Expr::eval(self : Expr, row : Json) -> Bool? {
 }
 
 ///|
+/// Evaluate the whole expression. None means the result is indeterminate
+/// because a required value is absent, null or incorrectly typed.
+/// A decisive branch can still resolve an AND or OR.
+pub fn Filter::evaluate(self : Filter, row : Json) -> Bool? {
+  self.root.eval(row)
+}
+
+///|
 /// Only a definite true result selects a record.
 pub fn Filter::matches(self : Filter, row : Json) -> Bool {
-  self.root.eval(row) == Some(true)
+  self.evaluate(row) == Some(true)
 }
