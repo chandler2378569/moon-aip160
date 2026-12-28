@@ -1,6 +1,6 @@
 name = "chandler2378569/moon_aip160"
 
-version = "0.1.0"
+version = "0.2.0"
 
 readme = "README.md"
 
