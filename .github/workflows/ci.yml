@@ -17,11 +17,12 @@ jobs:
         run: |
           moon version --all
           moon fmt --check
-          moon check
+          moon check --deny-warn
           moon build
           for target in wasm wasm-gc js; do
             moon test --target "$target"
             moon run cmd/filter --target "$target" -- --demo
+            moon run cmd/filter --target "$target" -- --audit --demo
           done
           python3 examples/verify.py
           moon package --list

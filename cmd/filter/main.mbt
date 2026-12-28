@@ -70,7 +70,9 @@ fn arguments() -> Array[String] {
 
 ///|
 fn main {
-  let args = arguments()
+  let raw = arguments()
+  let audit = raw.length() >= 2 && raw[1] == "--audit"
+  let args = if audit { raw[1:].to_owned() } else { raw }
   let (text, schema, rows) : (String, Json, Json) = match args {
     [_] | [_, "--demo"] =>
       (
@@ -89,7 +91,7 @@ fn main {
       die(
         "usage",
         0,
-        "expected FILTER SCHEMA_JSON RECORDS_JSON or --demo",
+        "expected [--audit] FILTER SCHEMA_JSON RECORDS_JSON or [--audit] --demo",
         source="arguments",
       )
       return
@@ -110,6 +112,8 @@ fn main {
     }
   }
   let matches : Array[Json] = []
+  let rejected : Array[Json] = []
+  let unknown : Array[Json] = []
   for i, row in records {
     guard row is Object(obj) else {
       die(
@@ -145,13 +149,19 @@ fn main {
         return
       }
     }
-    if filter.matches(row) {
-      matches.push(id)
+    match filter.evaluate(row) {
+      Some(true) => matches.push(id)
+      Some(false) => if audit { rejected.push(id) }
+      None => if audit { unknown.push(id) }
     }
   }
   let result : Json = {
     "grouping": Json::string(filter.explain()),
     "ids": Json::array(matches),
+  }
+  if audit && result is Object(fields) {
+    fields["rejected_ids"] = Json::array(rejected)
+    fields["unknown_ids"] = Json::array(unknown)
   }
   println(result.stringify())
 }

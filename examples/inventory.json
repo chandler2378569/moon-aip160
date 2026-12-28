@@ -1,0 +1,18 @@
+{
+  "filter": "active = 1 AND stock.available < 5",
+  "schema": {"active": "int", "stock.available": "int"},
+  "records": [
+    {"id": "P01", "active": 1, "stock": {"available": 2}},
+    {"id": "P02", "active": 1, "stock": {"available": 5}},
+    {"id": "P03", "active": 1},
+    {"id": "P04", "active": 0},
+    {"id": "P05", "active": 1, "stock": {"available": "3"}},
+    {"id": "P06", "active": 1, "stock": {"available": 0}}
+  ],
+  "expected": {
+    "grouping": "(active = 1 AND stock.available < 5)",
+    "ids": ["P01", "P06"],
+    "rejected_ids": ["P02", "P04"],
+    "unknown_ids": ["P03", "P05"]
+  }
+}
